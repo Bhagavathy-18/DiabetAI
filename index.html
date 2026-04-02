@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DiabetAI — Diabetes Risk Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- ── NOISE OVERLAY ── -->
+<div class="noise"></div>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="13" stroke="var(--accent)" stroke-width="1.5"/>
+          <path d="M14 7v14M7 14h14" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="3" fill="var(--accent)"/>
+        </svg>
+      </span>
+      <span class="logo-text">Diabet<em>AI</em></span>
+    </div>
+    <nav class="nav">
+      <a href="#predictor" class="nav-link active">Predictor</a>
+      <a href="#dashboard" class="nav-link">Dashboard</a>
+      <a href="#about" class="nav-link">About</a>
+    </nav>
+    <div class="header-badge">ML · 4 Models · AUC 0.91</div>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-lines"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag">AI-Powered Medical Analysis</div>
+    <h1 class="hero-title">
+      Predict Diabetes Risk<br/>
+      <span class="hero-accent">with Machine Learning</span>
+    </h1>
+    <p class="hero-sub">
+      Enter patient vitals and get instant risk assessment from 4 trained ML models —
+      Logistic Regression, Random Forest, SVM &amp; Gradient Boosting.
+    </p>
+    <div class="hero-stats" id="heroStats">
+      <div class="hstat"><span class="hstat-num" data-val="768">—</span><span class="hstat-label">Patients Trained</span></div>
+      <div class="hstat"><span class="hstat-num" data-val="91.9">—</span><span class="hstat-label">Best AUC Score</span></div>
+      <div class="hstat"><span class="hstat-num" data-val="4">—</span><span class="hstat-label">ML Models</span></div>
+    </div>
+    <a href="#predictor" class="hero-cta">
+      Start Prediction
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+  <div class="hero-visual">
+    <div class="pulse-ring r1"></div>
+    <div class="pulse-ring r2"></div>
+    <div class="pulse-ring r3"></div>
+    <div class="ecg-wrap">
+      <svg class="ecg" viewBox="0 0 320 80" fill="none">
+        <polyline class="ecg-line" points="0,40 40,40 55,40 60,10 65,70 70,40 110,40 125,40 130,20 135,60 140,40 180,40 195,40 200,15 205,65 210,40 250,40 265,40 270,18 275,62 280,40 320,40"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ── PREDICTOR ── -->
+<section class="section" id="predictor">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Step 01</div>
+      <h2 class="section-title">Patient Data Input</h2>
+      <p class="section-sub">Enter the diagnostic measurements below. All fields are required.</p>
+    </div>
+
+    <div class="form-card">
+      <!-- Quick fill buttons -->
+      <div class="quick-fill">
+        <span class="qf-label">Quick fill:</span>
+        <button class="qf-btn" onclick="fillSample('high')">⚠ High Risk Sample</button>
+        <button class="qf-btn" onclick="fillSample('low')">✓ Low Risk Sample</button>
+        <button class="qf-btn qf-clear" onclick="clearForm()">✕ Clear</button>
+      </div>
+
+      <form id="predictForm" onsubmit="return false">
+        <div class="form-grid">
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label>Pregnancies</label>
+              <span class="field-unit">count</span>
+            </div>
+            <div class="field-input-wrap">
+              <input type="number" id="Pregnancies" min="0" max="20" step="1" placeholder="0–17"
+                     oninput="updateSlider('Pregnancies')"/>
+              <input type="range" class="slider" id="sl_Pregnancies" min="0" max="17" step="1" value="3"
+                     oninput="syncInput('Pregnancies')"/>
+            </div>
+            <div class="field-hint">Number of times pregnant</div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label>Glucose</label>
+              <span class="field-unit field-unit--warn" id="flag_Glucose">mg/dL</span>
+            </div>
+            <div class="field-input-wrap">
+              <input type="number" id="Glucose" min="44" max="200" step="1" placeholder="70–140"
+                     oninput="updateSlider('Glucose'); checkRange(this, 70, 140)"/>
+              <input type="range" class="slider" id="sl_Glucose" min="44" max="200" step="1" value="110"
+                     oninput="syncInput('Glucose'); checkRange(document.getElementById('Glucose'), 70, 140)"/>
+            </div>
+            <div class="field-hint">Plasma glucose (2h OGTT)  <span class="normal-tag">Normal: 70–140</span></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label>Blood Pressure</label>
+              <span class="field-unit field-unit--warn" id="flag_BloodPressure">mm Hg</span>
+            </div>
+            <div class="field-input-wrap">
+              <input type="number" id="BloodPressure" min="24" max="122" step="1" placeholder="60–90"
+                     oninput="updateSlider('BloodPressure'); checkRange(this, 60, 90)"/>
+              <input type="range" class="slider" id="sl_BloodPressure" min="24" max="122" step="1" value="68"
+                     oninput="syncInput('BloodPressure'); checkRange(document.getElementById('BloodPressure'), 60, 90)"/>
+            </div>
+            <div class="field-hint">Diastolic blood pressure  <span class="normal-tag">Normal: 60–90</span></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label>Skin Thickness</label>
+              <span class="field-unit">mm</span>
+            </div>
+            <div class="field-input-wrap">
+              <input type="number" id="SkinThickness" min="0" max="99" step="1" placeholder="10–40"
+                     oninput="updateSlider('SkinThickness')"/>
+              <input type="range" class="slider" id="sl_SkinThickness" min="0" max="99" step="1" value="20"
+                     oninput="syncInput('SkinThickness')"/>
+            </div>
+            <div class="field-hint">Triceps skin fold thickness  <span class="normal-tag">Normal: 10–40</span></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label>Insulin</label>
+              <span class="field-unit">mu U/ml</span>
+            </div>
+            <div class="field-input-wrap">
+              <input type="number" id="Insulin" min="0" max="846" step="1" placeholder="16–166"
+                     oninput="updateSlider('Insulin')"/>
+              <input type="range" class="slider" id="sl_Insulin" min="0" max="500" step="1" value="79"
+                     oninput="syncInput('Insulin')"/>
+            </div>
+            <div class="field-hint">2-hour serum insulin  <span class="normal-tag">Normal: 16–166</span></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label>BMI</label>
+              <span class="field-unit field-unit--warn" id="flag_BMI">kg/m²</span>
+            </div>
+            <div class="field-input-wrap">
+              <input type="number" id="BMI" min="10" max="70" step="0.1" placeholder="18.5–24.9"
+                     oninput="updateSlider('BMI'); checkRange(this, 18.5, 24.9)"/>
+              <input type="range" class="slider" id="sl_BMI" min="10" max="67" step="0.1" value="31.6"
+                     oninput="syncInput('BMI'); checkRange(document.getElementById('BMI'), 18.5, 24.9)"/>
+            </div>
+            <div class="field-hint">Body mass index  <span class="normal-tag">Normal: 18.5–24.9</span></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label>Diabetes Pedigree</label>
+              <span class="field-unit">score</span>
+            </div>
+            <div class="field-input-wrap">
+              <input type="number" id="DiabetesPedigreeFunction" min="0.07" max="2.5" step="0.001" placeholder="0.0–2.5"
+                     oninput="updateSlider('DiabetesPedigreeFunction')"/>
+              <input type="range" class="slider" id="sl_DiabetesPedigreeFunction" min="0.07" max="2.5" step="0.001" value="0.47"
+                     oninput="syncInput('DiabetesPedigreeFunction')"/>
+            </div>
+            <div class="field-hint">Genetic likelihood of diabetes  <span class="normal-tag">Normal: 0.0–1.0</span></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label>Age</label>
+              <span class="field-unit">years</span>
+            </div>
+            <div class="field-input-wrap">
+              <input type="number" id="Age" min="21" max="81" step="1" placeholder="21–81"
+                     oninput="updateSlider('Age')"/>
+              <input type="range" class="slider" id="sl_Age" min="21" max="81" step="1" value="33"
+                     oninput="syncInput('Age')"/>
+            </div>
+            <div class="field-hint">Patient age in years</div>
+          </div>
+
+        </div><!-- /form-grid -->
+
+        <div class="form-actions">
+          <button class="btn-predict" id="predictBtn" onclick="runPrediction()">
+            <span class="btn-icon">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M9 5v8M5 9h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="btn-text">Run Prediction</span>
+            <span class="btn-loader" id="btnLoader">
+              <svg class="spin" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="2" stroke-dasharray="22 22" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </button>
+          <p class="form-disclaimer">⚕ For educational purposes only. Consult a medical professional for diagnosis.</p>
+        </div>
+
+      </form>
+    </div><!-- /form-card -->
+
+    <!-- ── RESULTS ── -->
+    <div class="results-area" id="resultsArea" style="display:none">
+
+      <!-- Verdict card -->
+      <div class="verdict-card" id="verdictCard">
+        <div class="verdict-left">
+          <div class="verdict-icon" id="verdictIcon"></div>
+          <div>
+            <div class="verdict-label">Ensemble Verdict</div>
+            <div class="verdict-text" id="verdictText"></div>
+            <div class="verdict-votes" id="verdictVotes"></div>
+          </div>
+        </div>
+        <div class="verdict-right">
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 120 70">
+              <path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+              <path class="gauge-fill" id="gaugeFill" d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/>
+              <text x="60" y="58" text-anchor="middle" class="gauge-pct" id="gaugePct">0%</text>
+              <text x="60" y="70" text-anchor="middle" class="gauge-sub">Avg Risk</text>
+            </svg>
+          </div>
+          <div class="risk-badge" id="riskBadge"></div>
+        </div>
+      </div>
+
+      <!-- Model cards -->
+      <div class="section-header" style="margin-top:3rem">
+        <div class="section-tag">Step 02</div>
+        <h2 class="section-title">Model Breakdown</h2>
+      </div>
+      <div class="model-grid" id="modelGrid"></div>
+
+      <!-- Flags -->
+      <div id="flagsSection" style="display:none">
+        <div class="section-header" style="margin-top:3rem">
+          <div class="section-tag">Step 03</div>
+          <h2 class="section-title">Clinical Flags</h2>
+          <p class="section-sub">Values outside normal reference range</p>
+        </div>
+        <div class="flags-grid" id="flagsGrid"></div>
+      </div>
+
+    </div><!-- /results-area -->
+  </div>
+</section>
+
+<!-- ── DASHBOARD ── -->
+<section class="section section--dark" id="dashboard">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Dataset</div>
+      <h2 class="section-title">Training Dashboard</h2>
+      <p class="section-sub">Statistics from the Pima Indians Diabetes dataset used to train these models.</p>
+    </div>
+    <div class="dash-grid" id="dashGrid">
+      <div class="dash-loading">Loading stats…</div>
+    </div>
+    <div class="model-perf" id="modelPerf"></div>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">About</div>
+      <h2 class="section-title">How It Works</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-num">01</div>
+        <h3>Data Collection</h3>
+        <p>768 patient records from the Pima Indians Diabetes dataset (UCI), with 8 clinical features and binary diabetes outcome.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-num">02</div>
+        <h3>Preprocessing</h3>
+        <p>Biological zeros replaced with NaN, median imputation applied, StandardScaler normalisation for all features.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-num">03</div>
+        <h3>Model Training</h3>
+        <p>4 classifiers trained with sklearn pipelines: Logistic Regression, Random Forest, SVM (RBF), and Gradient Boosting. 5-fold cross-validation applied.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-num">04</div>
+        <h3>Ensemble Verdict</h3>
+        <p>Majority vote across all 4 models determines the final prediction. Probabilities are averaged to compute overall risk score.</p>
+      </div>
+    </div>
+
+    <div class="author-card">
+      <div class="author-avatar">BS</div>
+      <div class="author-info">
+        <div class="author-name">Bhagavathy S</div>
+        <div class="author-role">B.Tech CSE · Amrita Vishwa Vidyapeetham, Nagercoil</div>
+        <div class="author-tags">
+          <span>Python</span><span>scikit-learn</span><span>Flask</span><span>Machine Learning</span>
+        </div>
+      </div>
+      <div class="author-project">
+        <div class="ap-label">Project</div>
+        <div class="ap-title">IITH SURE 2026 Application</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="logo"><span class="logo-text">Diabet<em>AI</em></span></div>
+    <p>⚕ Educational ML project. Not for clinical use.</p>
+    <p style="opacity:.4;font-size:.75rem;margin-top:.5rem">Built by Bhagavathy S · 2025</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
